@@ -16,6 +16,51 @@ So I built one — and made it open-source for everyone in the same boat.
 
 *Lerna* uses *Nx* under the hood for task orchestration — if you're on *Lerna*, you're already using *Nx* and will benefit from remote caching automatically.
 
+Huge thanks to the brilliant folks at [NRWL](https://nrwl.io) for creating *Nx* and for bringing *Lerna* back to life. 🙏
+
+## Using Cacheiro
+
+There are two ways to run *Cacheiro*:
+
+| | Docker images (*Cacheiro Instants*) | Your own server (`cacheiro-runner`) |
+| --- | --- | --- |
+| Best for | Just want a cache server | Want to customize or extend it |
+| You get | Prebuilt image per store, configured with env variables | Reference implementation you deploy as-is or fork |
+| Stores | One image per store: `fs`, `s3`, `gcs`, `azure` | Ships with `fs`; swap in any store package or your own `CacheiroStore` |
+
+### Option 1: Docker images (*Cacheiro Instants*)
+
+Ready-to-use Docker images, one per store flavor, published to GHCR:
+
+```sh
+docker run -p 3000:3000 -e CACHEIRO_AUTH_TOKEN=my-secret-token -v cacheiro-cache:/cache \
+  ghcr.io/rerodrigues/cacheiro-instants-fs
+```
+
+- `ghcr.io/rerodrigues/cacheiro-instants-fs`
+- `ghcr.io/rerodrigues/cacheiro-instants-s3`
+- `ghcr.io/rerodrigues/cacheiro-instants-gcs`
+- `ghcr.io/rerodrigues/cacheiro-instants-azure`
+
+See [`packages/cacheiro-instants`](./packages/cacheiro-instants) for env vars, TLS setup, health check, image signature verification, and per-flavor examples.
+
+### Option 2: Run the runner (`cacheiro-runner`)
+
+`cacheiro-runner` is a reference implementation — a fully working runner you can deploy as-is or use as a starting point. Clone the repository, then:
+
+```sh
+npm install
+cd packages/cacheiro-runner
+cp config/local.jsonc.example config/local.jsonc
+npm run dev
+```
+
+See [`packages/cacheiro-runner`](./packages/cacheiro-runner) for full configuration and deployment docs.
+
+The runner is built on the core library (`@renatorodrigues/cacheiro`), which is independently usable: wire in your own store, config loader, or middleware. *Cacheiro* is a toolkit, not an opinionated framework. See [`packages/cacheiro`](./packages/cacheiro) for the server core library API.
+
+## Connect Nx and Lerna
+
 Point either tool at your *Cacheiro* instance with two env variables and you're done:
 
 ```sh
@@ -26,8 +71,6 @@ lerna run build
 # or
 nx run-many -t build
 ```
-
-Huge thanks to the brilliant folks at [NRWL](https://nrwl.io) for creating *Nx* and for bringing *Lerna* back to life. 🙏
 
 ## Packages
 
@@ -44,42 +87,6 @@ Huge thanks to the brilliant folks at [NRWL](https://nrwl.io) for creating *Nx* 
 | [`@renatorodrigues/cacheiro-store-azure`](./packages/cacheiro-store-azure)     | Azure Blob Storage store implementation                  |
 | [`@renatorodrigues/cacheiro-types`](./packages/cacheiro-types)                 | Shared TypeScript types                             |
 | [`@renatorodrigues/cacheiro-encryption`](./packages/cacheiro-encryption)       | Client-side encryption used by the cloud stores |
-
-> **Status:** Filesystem, S3, Azure Blob, and GCS stores are production-ready.
-
-## Architecture
-
-`cacheiro-runner` is a reference implementation — a fully working runner you can deploy as-is or use as a starting point. The core library (`@renatorodrigues/cacheiro`) is independently usable: wire in your own store, config loader, or middleware. *Cacheiro* is a toolkit, not an opinionated framework.
-
-## Getting started
-
-```sh
-npm install
-cd packages/cacheiro-runner
-cp config/local.jsonc.example config/local.jsonc
-npm run dev
-```
-
-`npm run dev` (inside `packages/cacheiro-runner`) runs the server with hot reload and watches all dependency packages — if any dep recompiles, the runner restarts automatically.
-
-See [`packages/cacheiro-runner`](./packages/cacheiro-runner) for full configuration and deployment docs.
-See [`packages/cacheiro`](./packages/cacheiro) for the server core library API.
-
-## Docker images — Cacheiro Instants
-
-Ready-to-use Docker images, one per store flavor, published to GHCR:
-
-```sh
-docker run -p 3000:3000 -e CACHEIRO_AUTH_TOKEN=my-secret-token -v cacheiro-cache:/cache \
-  ghcr.io/rerodrigues/cacheiro-instants-fs
-```
-
-- `ghcr.io/rerodrigues/cacheiro-instants-fs`
-- `ghcr.io/rerodrigues/cacheiro-instants-s3`
-- `ghcr.io/rerodrigues/cacheiro-instants-gcs`
-- `ghcr.io/rerodrigues/cacheiro-instants-azure`
-
-See [`packages/cacheiro-instants`](./packages/cacheiro-instants) for env vars, TLS setup, health check, image signature verification, and per-flavor examples.
 
 ## Local emulators
 
