@@ -21,6 +21,10 @@
 
 - Write PR titles as short, human-readable sentences (e.g. `Add config validation tests to the runner`). Do not use the Conventional Commits format (`type(scope): ...`) in PR titles; it applies to commit messages only.
 
+## Code
+
+- Do not write comments in code, in any file type, including JSDoc and short why-comments.
+
 ## Packages
 
 - `packages/cacheiro/swagger.json` is the verbatim Nx remote cache OpenAPI spec and must never be modified. It defines the NX-mandated contract. Extra routes must be registered directly on the Fastify instance in `server.ts`, not added to the spec. Extra routes registered in `server.ts` must still be documented in the package README and covered by unit or integration tests, even though they are absent from `swagger.json`.
