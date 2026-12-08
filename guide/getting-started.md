@@ -6,7 +6,9 @@ Pick how you want to run Cacheiro, then point Nx or Lerna at it.
 
 ### Docker (recommended)
 
-Each store flavor has its own image on GHCR: `cacheiro-instants-fs`, `-s3`, `-gcs`, and `-azure`.
+Each store flavor has its own image on GHCR: `cacheiro-instants-fs`, `-s3`, `-gcs`, and `-azure`. 
+
+Browse all images and their tags on the [repository's Packages page](https://github.com/rerodrigues/nx-remote-cache-server/packages).
 
 ```sh
 docker run -p 3000:3000 \
