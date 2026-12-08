@@ -12,6 +12,8 @@ This is a runnable application, not a library. Not to be confused with [`@renato
 
 Each flavor is published as its own image: `ghcr.io/rerodrigues/cacheiro-instants-fs`, `-s3`, `-gcs`, `-azure`.
 
+Browse all images and their tags on the [repository's Packages page](https://github.com/rerodrigues/nx-remote-cache-server/packages).
+
 ### Filesystem
 
 ```sh
