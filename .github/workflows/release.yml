@@ -45,6 +45,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,12 +64,14 @@ jobs:
       - name: Create GitHub releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           for tag in $(git tag --points-at HEAD); do
+            scripts/release-notes.mjs "$tag" > release-notes.md
             if [[ "$tag" == "@renatorodrigues/cacheiro@"* ]]; then
-              gh release create "$tag" --title "$tag" --generate-notes --target main --latest
+              gh release create "$tag" --title "$tag" --notes-file release-notes.md --target main --latest
             else
-              gh release create "$tag" --title "$tag" --generate-notes --target main --latest=false
+              gh release create "$tag" --title "$tag" --notes-file release-notes.md --target main --latest=false
             fi
           done
 
