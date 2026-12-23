@@ -167,14 +167,12 @@ function compareLink(repoUrl, previous, tag) {
 
 export function renderNotes({ commits, repoUrl, tag, previousTag: previous, enrich = offlineEnricher }) {
   const buckets = { breaking: [], feature: [], fix: [], dependency: [] };
-  const contributors = new Set();
   for (const raw of commits) {
     const parsed = parseCommit(raw);
     const bucket = parsed && classify(parsed);
     if (bucket) {
       const commit = enrich(parsed);
       buckets[bucket].push(commit);
-      contributors.add(credit(commit));
     }
   }
 
@@ -193,9 +191,6 @@ export function renderNotes({ commits, repoUrl, tag, previousTag: previous, enri
   }
   if (blocks.length === 0) {
     blocks.push('Version bump only. No user-facing changes.');
-  } else {
-    const names = [...contributors].sort((a, b) => a.localeCompare(b));
-    blocks.push(`## Contributors\n\n${names.map((name) => `* ${name}`).join('\n')}`);
   }
 
   blocks.push(`**Full Changelog**: ${compareLink(repoUrl, previous, tag)}`);

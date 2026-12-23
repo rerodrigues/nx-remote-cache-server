@@ -126,7 +126,6 @@ test('renderNotes orders sections and skips empty ones', () => {
     '## Breaking changes',
     '## New features',
     '## Fixes',
-    '## Contributors',
   ]);
   assert.match(
     notes,
@@ -144,18 +143,6 @@ test('renderNotes credits names, noreply logins and enriched logins', () => {
   const enrich = (c) => ({ ...c, login: 'rerodrigues', pull: 66 });
   const enriched = render([commit('a1', 'feat(pkg): add thing')], previous, enrich);
   assert.match(enriched, /by @rerodrigues in https:\/\/github.com\/o\/r\/pull\/66\n/);
-  assert.match(enriched, /## Contributors\n\n\* @rerodrigues\n/);
-});
-
-test('renderNotes lists unique contributors sorted, bots included', () => {
-  const notes = render([
-    commit('a1', 'feat(pkg): one'),
-    commit('b2', 'fix(pkg): two'),
-    commit('c3', 'fix(deps): bump x from 1 to 2', 'dependabot[bot]'),
-    commit('d4', 'docs: ignored', 'Someone Else'),
-  ]);
-  assert.match(notes, /## Contributors\n\n\* dependabot\[bot\]\n\* Renato Rodrigues\n\n\*\*Full Changelog\*\*/);
-  assert.doesNotMatch(notes, /Someone Else/);
 });
 
 test('renderNotes collapses dependency updates with a count', () => {
@@ -179,7 +166,6 @@ test('renderNotes handles releases without user-facing commits', () => {
   ]);
   assert.doesNotMatch(notes, /^## /m);
   assert.match(notes, /Version bump only\. No user-facing changes\./);
-  assert.doesNotMatch(notes, /Contributors/);
 });
 
 test('renderNotes links the compare range, or the tag commits without a previous tag', () => {
@@ -277,7 +263,6 @@ test('buildNotes renders notes scoped to one package', () => {
   const notes = buildNotes({ tag: '@scope/a@2.0.0', repoUrl, cwd });
   assert.match(notes, /## Breaking changes\n\n\* feat\(a\)!: breaking in a by Test in /);
   assert.match(notes, /## Fixes\n\n\* fix\(a\): fix in a by Test in /);
-  assert.match(notes, /## Contributors\n\n\* Test\n/);
   assert.doesNotMatch(notes, /fix in b|root change|first feature/);
 });
 
