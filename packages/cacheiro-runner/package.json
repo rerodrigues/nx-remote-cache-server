@@ -39,15 +39,15 @@
     "@renatorodrigues/cacheiro-store-fs": "1.1.6",
     "ajv": "^8.20.0",
     "config": "^5.0.1",
-    "pm2": "^7.1.2"
+    "pm2": "^7.1.4"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "concurrently": "^10.0.7",
-    "lint-staged": "^17.6.2",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
-    "tsx": "^4.23.15",
+    "concurrently": "^10.1.0",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

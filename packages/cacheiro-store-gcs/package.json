@@ -48,15 +48,15 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@google-cloud/storage": "^9.0.0",
+    "@google-cloud/storage": "^9.1.0",
     "@renatorodrigues/cacheiro-encryption": "0.1.1"
   },
   "devDependencies": {
     "@renatorodrigues/cacheiro-types": "1.2.4",
     "@types/node": "^22",
-    "lint-staged": "^17.6.2",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "lint-staged": "^17.7.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
