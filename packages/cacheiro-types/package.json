@@ -41,7 +41,7 @@
     "@types/node": "^22",
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=22"
