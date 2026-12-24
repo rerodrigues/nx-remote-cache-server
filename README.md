@@ -148,7 +148,7 @@ The `Docs` workflow lives on `main`. It checks out `main` and the `site` branch 
 
 ## Release notes
 
-Each package is versioned and tagged on its own, and the `Release` workflow creates one GitHub release per tag. The notes are built from the Conventional Commits that touched that package, grouped into breaking changes, new features, fixes and dependency updates, with the author of each change. To preview the notes for a tag, run `GITHUB_REPOSITORY=<owner>/<repo> scripts/release-notes.mjs <tag>`. To rewrite the notes of existing releases, run `scripts/backfill-release-notes.mjs`. It only previews the changes until you pass `--apply`.
+Each package is versioned and tagged on its own, and the `Release` workflow creates one GitHub release per tag. The notes are built from the Conventional Commits that touched that package, grouped into breaking changes, new features, fixes and dependency updates, with the author of each change. To preview the notes for a tag, run `GITHUB_REPOSITORY=<owner>/<repo> scripts/release-notes.mjs <tag>`.
 
 ---
 
