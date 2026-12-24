@@ -6,7 +6,44 @@ vi.mock('node:crypto', async (importOriginal) => {
 });
 
 import { timingSafeEqual } from 'node:crypto';
-import { safeEqual } from '../src/auth.js';
+import { parseBearerToken, safeEqual } from '../src/auth.js';
+
+describe('parseBearerToken', () => {
+  it('returns the token after the Bearer scheme', () => {
+    expect(parseBearerToken('Bearer abc')).toBe('abc');
+  });
+
+  it('matches the scheme case-insensitively', () => {
+    expect(parseBearerToken('bearer abc')).toBe('abc');
+    expect(parseBearerToken('BEARER abc')).toBe('abc');
+  });
+
+  it('rejects a missing or empty header', () => {
+    expect(parseBearerToken(undefined)).toBeUndefined();
+    expect(parseBearerToken('')).toBeUndefined();
+  });
+
+  it('rejects a raw token without the scheme', () => {
+    expect(parseBearerToken('abc')).toBeUndefined();
+    expect(parseBearerToken('Bearerabc')).toBeUndefined();
+  });
+
+  it('rejects a scheme without a token', () => {
+    expect(parseBearerToken('Bearer')).toBeUndefined();
+    expect(parseBearerToken('Bearer ')).toBeUndefined();
+  });
+
+  it('rejects extra whitespace', () => {
+    expect(parseBearerToken('Bearer  abc')).toBeUndefined();
+    expect(parseBearerToken('Bearer a b')).toBeUndefined();
+    expect(parseBearerToken('Bearer abc ')).toBeUndefined();
+    expect(parseBearerToken(' Bearer abc')).toBeUndefined();
+  });
+
+  it('rejects another scheme', () => {
+    expect(parseBearerToken('Basic abc')).toBeUndefined();
+  });
+});
 
 describe('safeEqual', () => {
   it('matches equal strings', () => {

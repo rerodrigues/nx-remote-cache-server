@@ -683,6 +683,78 @@ describe('auth.readOnlyToken', () => {
   });
 });
 
+describe('Authorization header format', () => {
+  let store: MemoryStore;
+
+  beforeEach(() => {
+    store = new MemoryStore();
+  });
+
+  const readOnlyConfig: CacheiroConfig = {
+    ...testConfig,
+    auth: { token: 'test-token', readOnlyToken: 'ro-token' },
+  };
+
+  it('returns 401 for GET with a raw token', async () => {
+    const app = await createServer(store, testConfig);
+    await store.write('abc123', Buffer.from('hello'));
+    const res = await app.inject({
+      method: 'GET',
+      url: '/v1/cache/abc123',
+      headers: { Authorization: 'test-token' },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('returns 401 for PUT with a raw token', async () => {
+    const app = await createServer(store, testConfig);
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/v1/cache/abc123',
+      headers: {
+        Authorization: 'test-token',
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': '5',
+      },
+      payload: Buffer.from('hello'),
+    });
+    expect(res.statusCode).toBe(401);
+    expect(await store.exists('abc123')).toBe(false);
+  });
+
+  it('returns 401 for a raw read-only token', async () => {
+    const app = await createServer(store, readOnlyConfig);
+    await store.write('abc123', Buffer.from('hello'));
+    const res = await app.inject({
+      method: 'GET',
+      url: '/v1/cache/abc123',
+      headers: { Authorization: 'ro-token' },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('accepts a lowercase scheme', async () => {
+    const app = await createServer(store, testConfig);
+    await store.write('abc123', Buffer.from('hello'));
+    const res = await app.inject({
+      method: 'GET',
+      url: '/v1/cache/abc123',
+      headers: { Authorization: 'bearer test-token' },
+    });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('returns 401 when the scheme is followed by extra whitespace', async () => {
+    const app = await createServer(store, testConfig);
+    const res = await app.inject({
+      method: 'GET',
+      url: '/v1/cache/abc123',
+      headers: { Authorization: 'Bearer  test-token' },
+    });
+    expect(res.statusCode).toBe(401);
+  });
+});
+
 describe('auth (optional)', () => {
   let store: MemoryStore;
 
