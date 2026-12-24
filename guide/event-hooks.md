@@ -72,7 +72,7 @@ The event fires when the artifact is ready to stream, not when the transfer fini
 
 Payload: `{ hash: string }`
 
-A `GET` found no artifact for the hash, or the artifact could not be read, for example because it was just swept. The client got a `404`.
+A `GET` found no artifact for the hash, or the artifact vanished before it could be read, for example because it was just swept. The client got a `404`. Other read failures, such as a failed decryption, do not fire it: they fire `serverError` and the client gets a `500`.
 
 ### `cacheSet`
 
