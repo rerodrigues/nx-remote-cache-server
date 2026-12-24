@@ -16,13 +16,13 @@ export interface CacheiroStore {
 }
 ```
 
-| Method      | Description                                                                                                                                                                      |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mount()`   | Called on server startup. Create directories, start timers, etc.                                                                                                                 |
-| `unmount()` | Optional. Called on server shutdown. Stop timers, flush buffers, etc.                                                                                                            |
-| `exists()`  | Returns `true` if artifact exists (regardless of expiry — lazy expiry is checked in `read()`).                                                                                   |
-| `write()`   | Persist artifact data for the given hash. Resolve `false` when the object already existed and was not overwritten; the server then answers `409`. Any other result is a success. |
-| `read()`    | Return an `ExpiringReadable` for the artifact — see [`ExpiringReadable`](#expiringreadable) below. Signal not-found via a stream `'error'` event, not a synchronous throw.       |
+| Method      | Description                                                                                                                                                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mount()`   | Called on server startup. Create directories, start timers, etc.                                                                                                                                                                          |
+| `unmount()` | Optional. Called on server shutdown. Stop timers, flush buffers, etc.                                                                                                                                                                     |
+| `exists()`  | Returns `true` if artifact exists (regardless of expiry — lazy expiry is checked in `read()`).                                                                                                                                            |
+| `write()`   | Persist artifact data for the given hash. Resolve `false` when the object already existed and was not overwritten; the server then answers `409`. Any other result is a success.                                                          |
+| `read()`    | Return an `ExpiringReadable` for the artifact — see [`ExpiringReadable`](#expiringreadable) below. Signal not-found via a stream `'error'` event carrying `code: 'ENOENT'`, not a synchronous throw. Any other stream error is a failure. |
 
 ## `ExpiringReadable`
 

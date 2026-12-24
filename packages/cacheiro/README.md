@@ -119,7 +119,7 @@ cacheiro.off('cacheHit', onHit);
 | Hook            | Payload             | Fires when                                                                                                                                                                                                                                        |
 | --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onCacheHit`    | `{ hash, expired }` | A `GET` finds and returns an artifact. `expired: true` means the artifact was past its TTL but is served one last time before removal — see the [`cacheiro-store-fs`](https://www.npmjs.com/package/@renatorodrigues/cacheiro-store-fs) TTL docs. |
-| `onCacheMiss`   | `{ hash }`          | A `GET` finds no artifact for the hash, or the artifact cannot be read.                                                                                                                                                                           |
+| `onCacheMiss`   | `{ hash }`          | A `GET` finds no artifact for the hash, or it vanished before it could be read.                                                                                                                                                                   |
 | `onCacheSet`    | `{ hash }`          | A `PUT` successfully stores a new artifact. Cacheiro is a fixed-purpose NX remote cache — an existing hash is never legitimately overwritten (a repeat `PUT` gets a `409` instead), hence there is no `onCacheUpdate`.                            |
 | `onServerStart` | —                   | After `cacheiro.listen()` successfully binds.                                                                                                                                                                                                     |
 | `onServerStop`  | —                   | After `cacheiro.stop()` closes the server.                                                                                                                                                                                                        |
@@ -161,6 +161,8 @@ Without it, anyone who can reach the server can read and write the cache. Startu
 Requests bearing `auth.readOnlyToken` may `GET` but get a `403` on `PUT`. Give it to untrusted CI (e.g. PR builds) so it can't poison the cache (CVE-2025-36852 / CREEP).
 
 The `:hash` may only contain letters, digits, `-` and `_`, and must be 4 to 128 characters long. Anything else gets a `400`.
+
+A store failure on a request is answered with `500`, including a read that fails after the existence check (for example a failed decryption). Only a not-found error from the store (`code: 'ENOENT'`) is treated as a cache miss.
 
 ### Integrity
 

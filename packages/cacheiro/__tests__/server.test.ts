@@ -52,6 +52,24 @@ class FailingStore implements CacheiroStore {
   }
 }
 
+class FailingReadStore extends MemoryStore {
+  constructor(private readonly code?: string) {
+    super();
+  }
+
+  override async exists(): Promise<boolean> {
+    return true;
+  }
+
+  override read(): PassThrough {
+    const stream = new PassThrough();
+    process.nextTick(() =>
+      stream.destroy(Object.assign(new Error('read failed'), this.code ? { code: this.code } : {})),
+    );
+    return stream;
+  }
+}
+
 const testConfig: CacheiroConfig = {
   server: { port: 3000, host: 'localhost', bodyLimitMb: 10, banner: false, infobox: false },
   auth: { token: 'test-token' },
@@ -155,7 +173,7 @@ describe('GET /v1/cache/:hash', () => {
     expect(res.statusCode).toBe(404);
   });
 
-  it('returns 404 without sending data when the store stream fails (e.g. tampered artifact)', async () => {
+  it('returns 500 without sending data when the store stream fails (e.g. tampered artifact)', async () => {
     class TamperedStore extends MemoryStore {
       override read(): PassThrough {
         const stream = new PassThrough();
@@ -171,8 +189,8 @@ describe('GET /v1/cache/:hash', () => {
       url: '/v1/cache/abc123',
       headers: { Authorization: AUTH },
     });
-    expect(res.statusCode).toBe(404);
-    expect(res.body).toBe('');
+    expect(res.statusCode).toBe(500);
+    expect(res.body).not.toContain('hello');
   });
 
   it('returns 200 with artifact content', async () => {
@@ -186,6 +204,46 @@ describe('GET /v1/cache/:hash', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toContain('application/octet-stream');
     expect(res.rawPayload).toEqual(Buffer.from('hello'));
+  });
+});
+
+describe('GET read failures', () => {
+  function get(app: Awaited<ReturnType<typeof createServer>>) {
+    return app.inject({
+      method: 'GET',
+      url: '/v1/cache/abc123',
+      headers: { Authorization: AUTH },
+    });
+  }
+
+  it('returns 404 and emits cacheMiss when the object vanishes after the existence check', async () => {
+    const emitter = new CacheiroEmitter();
+    const misses: { hash: string }[] = [];
+    const errors: { error: Error }[] = [];
+    emitter.on('cacheMiss', (e) => misses.push(e));
+    emitter.on('serverError', (e) => errors.push(e));
+    const app = await createServer(new FailingReadStore('ENOENT'), testConfig, emitter);
+
+    const res = await get(app);
+
+    expect(res.statusCode).toBe(404);
+    expect(misses).toEqual([{ hash: 'abc123' }]);
+    expect(errors).toEqual([]);
+  });
+
+  it('returns 500 and emits serverError when the read stream fails', async () => {
+    const emitter = new CacheiroEmitter();
+    const errors: { error: Error }[] = [];
+    const misses: { hash: string }[] = [];
+    emitter.on('serverError', (e) => errors.push(e));
+    emitter.on('cacheMiss', (e) => misses.push(e));
+    const app = await createServer(new FailingReadStore(), testConfig, emitter);
+
+    const res = await get(app);
+
+    expect(res.statusCode).toBe(500);
+    expect(errors.map((e) => e.error.message)).toEqual(['read failed']);
+    expect(misses).toEqual([]);
   });
 });
 
