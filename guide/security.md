@@ -6,7 +6,7 @@ In May 2026, Nx deprecated its official self-hosted cache packages because of [C
 
 ## Bearer token
 
-Set `auth.token` (or `CACHEIRO_AUTH_TOKEN` in the runner and Docker images) and every `/v1/cache/*` request needs an `Authorization: Bearer <token>` header. Nx sends it for you when `NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN` is set. `/health` needs no auth.
+Set `auth.token` (or `CACHEIRO_AUTH_TOKEN` in the runner and Docker images) and every `/v1/cache/*` request needs an `Authorization: Bearer <token>` header. A token sent without the `Bearer` prefix gets a `401`. Nx sends the header for you when `NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN` is set. `/health` needs no auth.
 
 If `auth` is omitted entirely, authentication is disabled and anyone who can reach the server can read and write the cache. Only do that on a trusted network. Startup prints an `auth DISABLED` warning as a reminder.
 
