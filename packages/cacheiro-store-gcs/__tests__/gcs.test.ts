@@ -108,7 +108,7 @@ describe('GcsStore write()', () => {
     const store = new GcsStore(baseConfig);
     await store.mount();
     const payload = Buffer.from('hello world');
-    await store.write('abc', payload);
+    await expect(store.write('abc', payload)).resolves.toBe(true);
     expect(mockSave).toHaveBeenCalledWith(payload, {
       preconditionOpts: { ifGenerationMatch: 0 },
     });
@@ -123,7 +123,7 @@ describe('GcsStore write()', () => {
     );
     const store = new GcsStore(baseConfig);
     await store.mount();
-    await expect(store.write('abc', Buffer.from('d'))).resolves.toBeUndefined();
+    await expect(store.write('abc', Buffer.from('d'))).resolves.toBe(false);
     store.unmount();
   });
 
@@ -224,7 +224,9 @@ describe('GcsStore read() error paths', () => {
     });
     const store = new GcsStore(baseConfig);
     await store.mount();
-    await expect(streamToBuffer(store.read('missing'))).rejects.toThrow(/object not found/i);
+    const result = streamToBuffer(store.read('missing'));
+    await expect(result).rejects.toThrow(/object not found/i);
+    await expect(result).rejects.toMatchObject({ code: 'ENOENT' });
     store.unmount();
   });
 

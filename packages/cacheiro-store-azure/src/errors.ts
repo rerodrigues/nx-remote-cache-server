@@ -42,6 +42,9 @@ export function classifyError(
   if (e.statusCode === 404 && e.code === 'ContainerNotFound') {
     return new Error(`AzureStore: container "${container}" not found`);
   }
+  if (op === 'read' && isNotFound(err)) {
+    return Object.assign(new Error('AzureStore: object not found'), { code: 'ENOENT' });
+  }
   if (
     (e.name && AUTH_ERROR_NAMES.has(e.name)) ||
     e.code === 'AuthenticationFailed' ||

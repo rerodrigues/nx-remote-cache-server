@@ -323,7 +323,7 @@ describe('AzureStore read() error paths', () => {
       return m;
     });
     const stream = store.read('missing');
-    await expect(streamToBuffer(stream)).rejects.toThrow();
+    await expect(streamToBuffer(stream)).rejects.toMatchObject({ code: 'ENOENT' });
     store.unmount();
   });
 
@@ -478,6 +478,18 @@ describe('AzureStore describe()', () => {
 });
 
 describe('AzureStore write() concurrent writers', () => {
+  it('returns true when the blob is created', async () => {
+    const store = new AzureStore(baseConfig);
+    await store.mount();
+    containerClient.getBlockBlobClient.mockImplementationOnce((key: string) => {
+      const m = { uploadData: vi.fn().mockResolvedValue({}) };
+      blockBlobs.set(key, m);
+      return m;
+    });
+    await expect(store.write('abc', Buffer.from('d'))).resolves.toBe(true);
+    store.unmount();
+  });
+
   it.each([
     ['409 BlobAlreadyExists', { statusCode: 409, code: 'BlobAlreadyExists' }],
     ['412 ConditionNotMet', { statusCode: 412, code: 'ConditionNotMet' }],
@@ -489,7 +501,7 @@ describe('AzureStore write() concurrent writers', () => {
       blockBlobs.set(key, m);
       return m;
     });
-    await expect(store.write('abc', Buffer.from('d'))).resolves.toBeUndefined();
+    await expect(store.write('abc', Buffer.from('d'))).resolves.toBe(false);
     store.unmount();
   });
 

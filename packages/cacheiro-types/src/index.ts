@@ -8,7 +8,7 @@ export interface CacheiroStore {
   mount(): Promise<void>;
   unmount?(): void;
   exists(hash: string): Promise<boolean>;
-  write(hash: string, data: Buffer): Promise<void>;
+  write(hash: string, data: Buffer): Promise<void | boolean>;
   read(hash: string): ExpiringReadable;
 }
 

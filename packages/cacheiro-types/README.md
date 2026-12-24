@@ -11,18 +11,18 @@ export interface CacheiroStore {
   mount(): Promise<void>;
   unmount?(): void;
   exists(hash: string): Promise<boolean>;
-  write(hash: string, data: Buffer): Promise<void>;
+  write(hash: string, data: Buffer): Promise<void | boolean>;
   read(hash: string): ExpiringReadable;
 }
 ```
 
-| Method      | Description                                                                                                                                                                |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mount()`   | Called on server startup. Create directories, start timers, etc.                                                                                                           |
-| `unmount()` | Optional. Called on server shutdown. Stop timers, flush buffers, etc.                                                                                                      |
-| `exists()`  | Returns `true` if artifact exists (regardless of expiry — lazy expiry is checked in `read()`).                                                                             |
-| `write()`   | Persist artifact data for the given hash.                                                                                                                                  |
-| `read()`    | Return an `ExpiringReadable` for the artifact — see [`ExpiringReadable`](#expiringreadable) below. Signal not-found via a stream `'error'` event, not a synchronous throw. |
+| Method      | Description                                                                                                                                                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mount()`   | Called on server startup. Create directories, start timers, etc.                                                                                                                                                                          |
+| `unmount()` | Optional. Called on server shutdown. Stop timers, flush buffers, etc.                                                                                                                                                                     |
+| `exists()`  | Returns `true` if artifact exists (regardless of expiry — lazy expiry is checked in `read()`).                                                                                                                                            |
+| `write()`   | Persist artifact data for the given hash. Resolve `false` when the object already existed and was not overwritten; the server then answers `409`. Any other result is a success.                                                          |
+| `read()`    | Return an `ExpiringReadable` for the artifact — see [`ExpiringReadable`](#expiringreadable) below. Signal not-found via a stream `'error'` event carrying `code: 'ENOENT'`, not a synchronous throw. Any other stream error is a failure. |
 
 ## `ExpiringReadable`
 
@@ -69,7 +69,7 @@ import type { CacheiroStore, ExpiringReadable } from '@renatorodrigues/cacheiro-
 export class MyStore implements CacheiroStore {
   async mount(): Promise<void> { ... }
   async exists(hash: string): Promise<boolean> { ... }
-  async write(hash: string, data: Buffer): Promise<void> { ... }
+  async write(hash: string, data: Buffer): Promise<void | boolean> { ... }
   read(hash: string): ExpiringReadable { ... }
 }
 ```

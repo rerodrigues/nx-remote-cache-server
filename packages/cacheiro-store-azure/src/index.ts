@@ -87,7 +87,7 @@ export class AzureStore implements CacheiroStore, Describable {
     }
   }
 
-  async write(hash: string, data: Buffer): Promise<void> {
+  async write(hash: string, data: Buffer): Promise<boolean> {
     const container = this.requireContainer();
     const body = this.encryptionKey ? encryption.encrypt(data, this.encryptionKey) : data;
     const blockBlobClient: BlockBlobClient = container.getBlockBlobClient(this.buildKey(hash));
@@ -96,8 +96,9 @@ export class AzureStore implements CacheiroStore, Describable {
         conditions: { ifNoneMatch: '*' },
         ...(this.config.encryptionScope ? { encryptionScope: this.config.encryptionScope } : {}),
       });
+      return true;
     } catch (err) {
-      if (isPreconditionFailed(err)) return;
+      if (isPreconditionFailed(err)) return false;
       throw classifyError(err, 'write', this.config.container);
     }
   }

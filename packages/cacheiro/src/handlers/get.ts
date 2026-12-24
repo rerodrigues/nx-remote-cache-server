@@ -6,7 +6,7 @@ import type { CacheiroEmitter } from '../hooks.js';
 import { isValidHash } from '../hash.js';
 
 export function createGetHandler(store: CacheiroStore, emitter: CacheiroEmitter) {
-  return async (c: Context, req: FastifyRequest, reply: FastifyReply): Promise<void> => {
+  return async (c: Context, _req: FastifyRequest, reply: FastifyReply): Promise<void> => {
     const { hash } = c.request.params as { hash: string };
 
     if (!isValidHash(hash)) {
@@ -24,9 +24,7 @@ export function createGetHandler(store: CacheiroStore, emitter: CacheiroEmitter)
     try {
       await once(stream, 'readable');
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-        req.log.warn({ err, hash }, 'cache read failed');
-      }
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
       emitter.emit('cacheMiss', { hash });
       reply.status(404).send();
       return;

@@ -99,7 +99,7 @@ export class S3Store implements CacheiroStore, Describable {
     }
   }
 
-  async write(hash: string, data: Buffer): Promise<void> {
+  async write(hash: string, data: Buffer): Promise<boolean> {
     const client = this.requireClient();
     const body = this.encryptionKey ? encryption.encrypt(data, this.encryptionKey) : data;
     const params: PutObjectCommandInput = {
@@ -111,8 +111,9 @@ export class S3Store implements CacheiroStore, Describable {
     if (this.useSse) params.ServerSideEncryption = 'AES256';
     try {
       await client.send(new PutObjectCommand(params));
+      return true;
     } catch (err) {
-      if (isPreconditionFailed(err)) return;
+      if (isPreconditionFailed(err)) return false;
       throw classifyError(err, 'write', this.config.bucket);
     }
   }

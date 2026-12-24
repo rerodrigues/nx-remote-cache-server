@@ -31,6 +31,9 @@ export function classifyError(err: unknown, op: 'read' | 'write' | 'head', bucke
   if (e.name === 'NoSuchBucket') {
     return new Error(`S3Store: bucket "${bucket}" not found`);
   }
+  if (op === 'read' && isNotFound(err)) {
+    return Object.assign(new Error('S3Store: object not found'), { code: 'ENOENT' });
+  }
   if (
     e.name === 'ExpiredToken' ||
     (typeof e.message === 'string' && e.message.includes('The provided token has expired'))
