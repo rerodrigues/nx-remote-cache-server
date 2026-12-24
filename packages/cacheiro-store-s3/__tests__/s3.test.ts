@@ -256,7 +256,7 @@ describe('S3Store write() error paths', () => {
     s3Mock.on(PutObjectCommand).resolves({});
     const store = new S3Store(baseConfig);
     await store.mount();
-    await store.write('abc', Buffer.from('d'));
+    await expect(store.write('abc', Buffer.from('d'))).resolves.toBe(true);
     expect(s3Mock.commandCalls(PutObjectCommand)[0]?.args[0].input.IfNoneMatch).toBe('*');
     store.unmount();
   });
@@ -272,7 +272,7 @@ describe('S3Store write() error paths', () => {
     );
     const store = new S3Store(baseConfig);
     await store.mount();
-    await expect(store.write('abc', Buffer.from('d'))).resolves.toBeUndefined();
+    await expect(store.write('abc', Buffer.from('d'))).resolves.toBe(false);
     store.unmount();
   });
 
@@ -287,7 +287,7 @@ describe('S3Store write() error paths', () => {
     );
     const store = new S3Store(baseConfig);
     await store.mount();
-    await expect(store.write('abc', Buffer.from('d'))).resolves.toBeUndefined();
+    await expect(store.write('abc', Buffer.from('d'))).resolves.toBe(false);
     store.unmount();
   });
 
