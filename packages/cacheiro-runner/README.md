@@ -20,11 +20,17 @@ npm run dev
 
 ## Configuration
 
-Two layers: JSON config files + environment variables. Environment variables always win.
+Three layers, from lowest to highest priority. Later layers override earlier ones:
+
+1. JSON config files
+2. The `NODE_CONFIG` environment variable (JSON)
+3. The `CACHEIRO_*` environment variables
+
+The `CACHEIRO_*` environment variables always win. The merged result is validated like any other config, so an invalid value passed through `NODE_CONFIG` is rejected at startup.
 
 ### Config files
 
-Resolved in order — later entries override earlier ones:
+Resolved in order — later entries override earlier ones. The `NODE_CONFIG` variable and the `CACHEIRO_*` variables are applied on top of the result:
 
 | File                                       | Purpose                                                                                |
 | ------------------------------------------ | -------------------------------------------------------------------------------------- |
@@ -32,6 +38,22 @@ Resolved in order — later entries override earlier ones:
 | `config/production.json`                   | Production overrides — applied when `NODE_ENV=production`                              |
 | `config/local.jsonc`                       | Local overrides — highest file priority, gitignored, create from `local.jsonc.example` |
 | `config/custom-environment-variables.json` | Maps env vars to config keys — overrides all files when the env var is set             |
+
+### JSON overrides (`NODE_CONFIG`)
+
+Pass a JSON object with the same shape as the config files to override any key without editing a file. It is deep-merged over the config files, so only the keys you set change.
+
+Set it as an environment variable. It works everywhere, including `npm start` and the Docker image:
+
+```sh
+NODE_CONFIG='{"server":{"port":4000}}' npm start
+```
+
+```sh
+docker run -p 4000:4000 \
+  -e NODE_CONFIG='{"server":{"port":4000,"host":"0.0.0.0"}}' \
+  cacheiro-runner
+```
 
 ### Config values
 
