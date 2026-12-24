@@ -222,7 +222,7 @@ describe('S3Store read() error paths', () => {
     const store = new S3Store(baseConfig);
     await store.mount();
     const stream = store.read('missing');
-    await expect(streamToBuffer(stream)).rejects.toThrow();
+    await expect(streamToBuffer(stream)).rejects.toMatchObject({ code: 'ENOENT' });
     store.unmount();
   });
 
