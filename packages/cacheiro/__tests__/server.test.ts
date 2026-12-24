@@ -52,6 +52,12 @@ class FailingStore implements CacheiroStore {
   }
 }
 
+class ConflictWriteStore extends MemoryStore {
+  override async write(): Promise<boolean> {
+    return false;
+  }
+}
+
 class FailingReadStore extends MemoryStore {
   constructor(private readonly code?: string) {
     super();
@@ -204,6 +210,51 @@ describe('GET /v1/cache/:hash', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toContain('application/octet-stream');
     expect(res.rawPayload).toEqual(Buffer.from('hello'));
+  });
+});
+
+describe('PUT write conflicts', () => {
+  function put(app: Awaited<ReturnType<typeof createServer>>) {
+    return app.inject({
+      method: 'PUT',
+      url: '/v1/cache/abc123',
+      headers: {
+        Authorization: AUTH,
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': '5',
+      },
+      payload: Buffer.from('hello'),
+    });
+  }
+
+  it('returns 409 without cacheSet when the store reports the object already existed', async () => {
+    const emitter = new CacheiroEmitter();
+    const sets: { hash: string }[] = [];
+    emitter.on('cacheSet', (e) => sets.push(e));
+    const app = await createServer(new ConflictWriteStore(), testConfig, emitter);
+
+    const res = await put(app);
+
+    expect(res.statusCode).toBe(409);
+    expect(sets).toEqual([]);
+  });
+
+  it('returns 200 and emits cacheSet when the store returns true', async () => {
+    class CreatedStore extends MemoryStore {
+      override async write(hash: string, data: Buffer): Promise<boolean> {
+        await super.write(hash, data);
+        return true;
+      }
+    }
+    const emitter = new CacheiroEmitter();
+    const sets: { hash: string }[] = [];
+    emitter.on('cacheSet', (e) => sets.push(e));
+    const app = await createServer(new CreatedStore(), testConfig, emitter);
+
+    const res = await put(app);
+
+    expect(res.statusCode).toBe(200);
+    expect(sets).toEqual([{ hash: 'abc123' }]);
   });
 });
 

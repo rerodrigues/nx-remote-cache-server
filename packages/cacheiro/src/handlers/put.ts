@@ -28,7 +28,12 @@ export function createPutHandler(store: CacheiroStore, emitter: CacheiroEmitter)
       return;
     }
 
-    await store.write(hash, req.body);
+    const created = await store.write(hash, req.body);
+    if (created === false) {
+      reply.status(409).send();
+      return;
+    }
+
     emitter.emit('cacheSet', { hash });
     reply.status(200).send();
   };

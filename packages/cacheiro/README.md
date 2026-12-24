@@ -162,7 +162,7 @@ Requests bearing `auth.readOnlyToken` may `GET` but get a `403` on `PUT`. Give i
 
 The `:hash` may only contain letters, digits, `-` and `_`, and must be 4 to 128 characters long. Anything else gets a `400`.
 
-A store failure on a request is answered with `500`, including a read that fails after the existence check (for example a failed decryption). Only a not-found error from the store (`code: 'ENOENT'`) is treated as a cache miss.
+A store failure on a request is answered with `500`, including a read that fails after the existence check (for example a failed decryption). Only a not-found error from the store (`code: 'ENOENT'`) is treated as a cache miss. When a store reports that a `PUT` did not create the object because it already existed, the client gets a `409`.
 
 ### Integrity
 
