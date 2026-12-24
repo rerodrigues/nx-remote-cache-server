@@ -224,7 +224,9 @@ describe('GcsStore read() error paths', () => {
     });
     const store = new GcsStore(baseConfig);
     await store.mount();
-    await expect(streamToBuffer(store.read('missing'))).rejects.toThrow(/object not found/i);
+    const result = streamToBuffer(store.read('missing'));
+    await expect(result).rejects.toThrow(/object not found/i);
+    await expect(result).rejects.toMatchObject({ code: 'ENOENT' });
     store.unmount();
   });
 

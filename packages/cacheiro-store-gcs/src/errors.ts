@@ -38,7 +38,7 @@ export function classifyError(err: unknown, op: 'read' | 'write' | 'head', bucke
   }
   if (e.code === 404) {
     if (op === 'write') return new Error(`GcsStore: bucket "${bucket}" not found`);
-    return new Error(`GcsStore: object not found`);
+    return Object.assign(new Error('GcsStore: object not found'), { code: 'ENOENT' });
   }
   if (e.code === 403 || e.code === 401) {
     return new Error(`GcsStore: access denied for ${op}`);
