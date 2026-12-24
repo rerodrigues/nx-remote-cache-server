@@ -323,7 +323,7 @@ describe('AzureStore read() error paths', () => {
       return m;
     });
     const stream = store.read('missing');
-    await expect(streamToBuffer(stream)).rejects.toThrow();
+    await expect(streamToBuffer(stream)).rejects.toMatchObject({ code: 'ENOENT' });
     store.unmount();
   });
 
