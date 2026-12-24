@@ -7,6 +7,12 @@ export function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(digestA, digestB);
 }
 
+const BEARER_PATTERN = /^bearer (\S+)$/i;
+
+export function parseBearerToken(header: string | undefined): string | undefined {
+  return header?.match(BEARER_PATTERN)?.[1];
+}
+
 export function validateAuthConfig(config: CacheiroConfig): {
   authToken?: string;
   readOnlyToken?: string;

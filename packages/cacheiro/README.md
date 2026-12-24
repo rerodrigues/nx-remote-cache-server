@@ -154,7 +154,7 @@ Defined by [`swagger.json`](https://github.com/rerodrigues/nx-remote-cache-serve
 | `GET`  | `/v1/cache/:hash` | Yes           | Download a task artifact        |
 | `GET`  | `/health`         | No            | Health check — returns `200 OK` |
 
-With `auth.token` set, `/v1/cache/*` requires an `Authorization: Bearer <token>` header.
+With `auth.token` set, `/v1/cache/*` requires an `Authorization: Bearer <token>` header. The scheme is matched case-insensitively, and a token sent without the `Bearer` prefix gets a `401`.
 
 Without it, anyone who can reach the server can read and write the cache. Startup prints an `auth DISABLED` warning below the info box.
 

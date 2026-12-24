@@ -13,7 +13,7 @@ import type { CacheiroConfig } from './config.js';
 import { CacheiroEmitter } from './hooks.js';
 import { buildTlsOptions } from './tls.js';
 import { buildLogger } from './logger.js';
-import { safeEqual, validateAuthConfig } from './auth.js';
+import { parseBearerToken, safeEqual, validateAuthConfig } from './auth.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -48,9 +48,8 @@ export async function createServer(
 
   api.registerSecurityHandler('bearerToken', (c) => {
     if (!authToken) return true;
-    const auth = c.request.headers['authorization'] as string | undefined;
-    if (!auth) return false;
-    const token = auth.replace(/^Bearer\s+/i, '');
+    const token = parseBearerToken(c.request.headers['authorization'] as string | undefined);
+    if (token === undefined) return false;
 
     const isReadWrite = safeEqual(token, authToken);
     const isReadOnly = readOnlyToken ? safeEqual(token, readOnlyToken) : false;
