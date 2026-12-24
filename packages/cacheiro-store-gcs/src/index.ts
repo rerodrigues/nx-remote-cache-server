@@ -58,13 +58,14 @@ export class GcsStore implements CacheiroStore, Describable {
     }
   }
 
-  async write(hash: string, data: Buffer): Promise<void> {
+  async write(hash: string, data: Buffer): Promise<boolean> {
     const body = this.encryptionKey ? encryption.encrypt(data, this.encryptionKey) : data;
     const file = this.requireStorage().bucket(this.config.bucket).file(this.buildKey(hash));
     try {
       await file.save(body, { preconditionOpts: { ifGenerationMatch: 0 } });
+      return true;
     } catch (err) {
-      if (isPreconditionFailed(err)) return;
+      if (isPreconditionFailed(err)) return false;
       throw classifyError(err, 'write', this.config.bucket);
     }
   }
