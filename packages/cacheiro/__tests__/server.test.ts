@@ -190,7 +190,7 @@ describe('GET /v1/cache/:hash', () => {
 });
 
 describe('hash validation', () => {
-  const invalidHashes = ['abc.def', 'abc%20def', 'abc%5Cdef'];
+  const invalidHashes = ['abc.def', 'abc%20def', 'abc%5Cdef', 'abc', 'a'.repeat(129)];
 
   it.each(invalidHashes)('returns 400 on GET for hash %s', async (hash) => {
     const app = await createServer(new MemoryStore(), testConfig);
@@ -216,6 +216,31 @@ describe('hash validation', () => {
       payload: Buffer.from('hello'),
     });
     expect(res.statusCode).toBe(400);
+  });
+
+  it.each([4, 128])('accepts a hash of %i characters on GET', async (length) => {
+    const app = await createServer(new MemoryStore(), testConfig);
+    const res = await app.inject({
+      method: 'GET',
+      url: `/v1/cache/${'a'.repeat(length)}`,
+      headers: { Authorization: AUTH },
+    });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it.each([4, 128])('accepts a hash of %i characters on PUT', async (length) => {
+    const app = await createServer(new MemoryStore(), testConfig);
+    const res = await app.inject({
+      method: 'PUT',
+      url: `/v1/cache/${'a'.repeat(length)}`,
+      headers: {
+        Authorization: AUTH,
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': '5',
+      },
+      payload: Buffer.from('hello'),
+    });
+    expect(res.statusCode).toBe(200);
   });
 
   it('still accepts hashes made of letters, digits, dashes and underscores', async () => {
